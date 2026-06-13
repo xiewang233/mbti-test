@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#5B6CFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>MBTI 人格测试 · 详细版</title>
+<style>
+:root{
+  --bg:#F7F8FC; --card:#FFFFFF;
+  --primary:#5B6CFF; --primary-dark:#3F4FD8;
+  --text:#222831; --muted:#6B7280; --line:#E5E7EB;
+  --track:#EEF0F5; --tip-bg:#FFF8E6; --tip-line:#F0D77B; --tip-text:#7A5A00;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:16px; line-height:1.6;
+  min-height:100vh; min-height:100dvh;
+}
+.wrap{max-width:760px; margin:0 auto; padding:24px 20px calc(24px + env(safe-area-inset-bottom));}
+
+/* 通用卡片 */
+.card{
+  background:var(--card); border:1px solid var(--line);
+  border-radius:14px; padding:20px; margin-bottom:14px;
+  box-shadow:0 1px 3px rgba(0,0,0,.03);
+}
+.section-title{font-size:18px; font-weight:700; margin:0 0 10px;}
+.muted{color:var(--muted);}
+.small{font-size:13px;}
+
+/* 按钮 */
+.btn{
+  display:inline-block; border:none; cursor:pointer;
+  font-family:inherit; font-size:16px; font-weight:600;
+  padding:12px 22px; border-radius:10px;
+  transition:transform .05s ease, background .2s ease;
+}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--primary); color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-ghost{background:#E5E7EB; color:var(--text);}
+.btn-block{display:block; width:100%; padding:14px 22px; font-size:17px;}
+
+/* 启动页 */
+.start-hero{text-align:center; padding:24px 10px 8px;}
+.start-hero .title{font-size:30px; font-weight:800; color:var(--primary); margin:4px 0;}
+.start-hero .subtitle{font-size:18px; font-weight:700; margin:4px 0 14px;}
+.intro{color:var(--muted); white-space:pre-line; font-size:15px; text-align:left; margin:0;}
+.intro b{color:var(--text);}
+.tip-line{color:var(--muted); font-size:13px; margin:10px 2px 20px;}
+
+/* 测试页 */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+.quiz-top h2{font-size:18px; margin:0;}
+.progress-outer{
+  height:10px; background:var(--track); border-radius:6px; overflow:hidden;
+  margin-bottom:14px;
+}
+.progress-inner{height:100%; background:var(--primary); width:0; transition:width .25s ease;}
+.q-index{color:var(--primary); font-size:13px; font-weight:600;}
+.q-text{font-size:19px; font-weight:700; margin:6px 0 16px; line-height:1.45;}
+
+.opt{
+  display:block; width:100%; text-align:left;
+  background:var(--card); border:2px solid var(--line);
+  border-radius:12px; padding:14px 16px; margin-bottom:10px;
+  font-size:16px; cursor:pointer; font-family:inherit; color:var(--text);
+  transition:border-color .15s ease, background .15s ease;
+}
+.opt:hover{border-color:#C7CDFF;}
+.opt.selected{border-color:var(--primary); background:#F0F2FF;}
+.opt .tag{display:inline-block; min-width:22px; margin-right:8px; font-weight:700; color:var(--primary);}
+
+.quiz-bottom{display:flex; justify-content:space-between; margin-top:8px;}
+.quiz-bottom .btn{min-width:110px; text-align:center;}
+.btn[disabled]{opacity:.45; cursor:not-allowed;}
+
+/* 结果页 */
+.result-header{
+  background:var(--primary); color:#fff;
+  border-radius:14px; padding:24px 22px; margin-bottom:14px;
+}
+.result-header .mbti-line{font-size:28px; font-weight:800;}
+.result-header .meta{color:#E0E3FF; margin-top:6px; font-size:15px;}
+
+.bar-row{display:flex; align-items:center; gap:10px; margin:10px 0 4px;}
+.bar-row .label{width:120px; font-size:13px; font-weight:600;}
+.bar-row .track{
+  flex:1; height:14px; background:var(--track);
+  border-radius:7px; overflow:hidden; position:relative;
+}
+.bar-row .fill{height:100%; background:var(--primary); width:0; transition:width .5s ease;}
+.bar-row .pct{width:78px; text-align:right; font-size:13px; color:var(--muted);}
+.bar-descs{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:6px;}
+.bar-descs span{max-width:48%;}
+
+ul.bullets{margin:0; padding-left:6px; list-style:none;}
+ul.bullets li{padding:3px 0;}
+ul.bullets li::before{content:"·"; color:var(--primary); font-weight:bold; margin-right:8px;}
+
+.tip-card{
+  background:var(--tip-bg); border:1px solid var(--tip-line);
+  border-radius:12px; padding:16px; color:var(--tip-text);
+  font-size:13px; line-height:1.7; margin-bottom:14px; white-space:pre-line;
+}
+
+.result-actions{display:flex; gap:10px; margin-top:6px;}
+.result-actions .btn{flex:1; text-align:center;}
+
+/* 桌面端微调 */
+@media(min-width:680px){
+  .wrap{padding:36px 24px;}
+  .start-hero .title{font-size:34px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+// ============================================================
+// 题目数据 —— 与原 mbti_test.py 完全一致
+// 维度: E/I, S/N, T/F, J/P
+// ============================================================
+const QUESTIONS = [
+  // E/I (10)
+  {q:"在派对或聚会中,你更倾向于:", a:["主动认识很多新朋友","E"], b:["和几个熟人进行深入交流","I"]},
+  {q:"经过一整天紧张的工作,你更想:", a:["约朋友出门放松一下","E"], b:["一个人独处充电","I"]},
+  {q:"在群体讨论中,你通常:", a:["主动发言,不介意成为焦点","E"], b:["更倾向倾听,话不多","I"]},
+  {q:"你更喜欢的工作环境是:", a:["团队协作、互动频繁","E"], b:["独立工作、安静专注","I"]},
+  {q:"学习新东西时,你倾向于:", a:["边讨论边学习","E"], b:["自己研读后再思考","I"]},
+  {q:"对你而言,精力来源于:", a:["和人相处让我精神振奋","E"], b:["长时间社交会让我疲惫","I"]},
+  {q:"周末闲暇时你更愿意:", a:["约朋友聚会或出游","E"], b:["在家看书、看电影","I"]},
+  {q:"面对新想法时,你会:", a:["立刻说出来一起讨论","E"], b:["先在脑子里想清楚再说","I"]},
+  {q:"你的朋友圈:", a:["广泛,认识很多人","E"], b:["精而少,关系都很深","I"]},
+  {q:"在陌生人面前:", a:["我能很快打开话匣子","E"], b:["我需要时间才能放松下来","I"]},
+
+  // S/N (10)
+  {q:"你日常更关注:", a:["现实、具体的事实","S"], b:["想法、可能性、未来","N"]},
+  {q:"你更欣赏的人是:", a:["脚踏实地、务实的人","S"], b:["富有想象力、有远见的人","N"]},
+  {q:"阅读时你更喜欢:", a:["按字面意思理解内容","S"], b:["寻找深层含义和隐喻","N"]},
+  {q:"描述事情时你倾向于:", a:["具体细节、步骤明确","S"], b:["概括大意、抓住本质","N"]},
+  {q:"做决定时你更依赖:", a:["过去的经验和事实","S"], b:["直觉和灵感","N"]},
+  {q:"你对待新事物:", a:["看重它是否符合现实","S"], b:["关心它可能带来的变化","N"]},
+  {q:"在工作中你更擅长:", a:["处理具体明确的事务","S"], b:["进行抽象的构思和策划","N"]},
+  {q:"你认为更有价值的是:", a:["经过验证的传统方法","S"], b:["创新的奇思妙想","N"]},
+  {q:"看到一幅画,你首先会注意:", a:["颜色、线条、构图等细节","S"], b:["整体氛围和意境","N"]},
+  {q:"你思考问题的方式:", a:["一步步按部就班","S"], b:["跳跃式联想","N"]},
+
+  // T/F (10)
+  {q:"做决定时,你更看重:", a:["客观逻辑和事实","T"], b:["个人价值观和他人感受","F"]},
+  {q:"朋友向你倾诉烦恼时,你通常:", a:["帮他分析问题找办法","T"], b:["先共情、安慰他的情绪","F"]},
+  {q:"你更欣赏的品质是:", a:["理性、公正、能力强","T"], b:["温暖、善良、有同理心","F"]},
+  {q:"评价一件事时,你倾向:", a:["客观判断对错","T"], b:["考虑它对人的影响","F"]},
+  {q:"发生争执时,你更在意:", a:["弄清谁对谁错","T"], b:["维护关系和谐","F"]},
+  {q:"你认为好的领导应该:", a:["公平公正、赏罚分明","T"], b:["体恤下属、关心团队","F"]},
+  {q:"接到任务时你优先考虑:", a:["是否合理可行","T"], b:["是否符合大家的意愿","F"]},
+  {q:"给反馈时你倾向于:", a:["直接指出问题","T"], b:["委婉表达避免伤人","F"]},
+  {q:"当别人批评你时:", a:["我会客观评估他说得对不对","T"], b:["我会比较在意他的态度","F"]},
+  {q:"看电影时你更容易:", a:["分析情节逻辑是否合理","T"], b:["被角色的情感打动","F"]},
+
+  // J/P (10)
+  {q:"关于计划:", a:["我喜欢提前制定详细计划","J"], b:["我喜欢灵活应对、随机应变","P"]},
+  {q:"你的工作区:", a:["整洁有序","J"], b:["有点乱,但我知道东西在哪","P"]},
+  {q:"完成任务时你倾向于:", a:["提前完成,避免最后赶工","J"], b:["在截止线前才最有灵感","P"]},
+  {q:"出门旅行你:", a:["行程安排得明明白白","J"], b:["走到哪算哪,保留弹性","P"]},
+  {q:"你对规则的态度:", a:["规则应该遵守","J"], b:["规则是死的,可以灵活处理","P"]},
+  {q:"做选择时你倾向于:", a:["尽早做决定、确定方向","J"], b:["多收集信息、保持开放选项","P"]},
+  {q:"你生活中的节奏:", a:["有规律,按部就班","J"], b:["比较随性,变化多","P"]},
+  {q:"看到待办清单上没完成的事:", a:["我会焦虑,想立刻完成","J"], b:["我觉得没关系,慢慢来","P"]},
+  {q:"你喜欢的生活是:", a:["稳定、可预期","J"], b:["多变、充满惊喜","P"]},
+  {q:"对待截止日期:", a:["总是提前交付","J"], b:["经常踩点完成","P"]},
+];
+
+// ============================================================
+// 16 型人格详细分析库
+// ============================================================
+const TYPE_PROFILES = {
+  INTJ:{name:"建筑师", group:"分析员 (NT)", emoji:"♟", tags:["独立","战略型","理性","有远见"],
+    summary:"富有想象力又有决断力的战略思考者,凡事都有计划。私底下浪漫、敏感,但表面冷静理性。",
+    strengths:["快速学习,擅长抽象思考","战略眼光长远,能洞察趋势","独立自主,不盲从","理性、有决断力"],
+    weaknesses:["可能显得冷漠、傲慢","对低效率的人和事缺乏耐心","情感表达不够","容易陷入完美主义"],
+    careers:"适合:战略规划、科学研究、投资分析、系统架构、技术管理、咨询顾问",
+    relationship:"需要独处空间,渴望深度交流。恋爱中忠诚但表达含蓄,找一个能理解你内心世界的伴侣很重要。",
+    celebrities:"代表人物:马斯克(Elon Musk)、尼采、弗里斯·容格"},
+  INTP:{name:"逻辑学家", group:"分析员 (NT)", emoji:"🔬", tags:["分析型","好奇","理论","独立"],
+    summary:"对知识有强烈渴求的思考者,喜欢拆解事物弄清原理。脑子里有无数个有趣的想法。",
+    strengths:["逻辑思维极强","充满好奇心,知识面广","独立、富有创造力","客观公正"],
+    weaknesses:["容易想得多、做得少","对常规琐事缺乏耐心","不擅长情感表达","有时过于挑剔"],
+    careers:"适合:科学研究、软件工程、数据分析、数学、哲学、理论物理",
+    relationship:"重视精神层面的契合,需要伴侣能跟上你的思维节奏。约会对你来说像头脑风暴。",
+    celebrities:"代表人物:爱因斯坦、比尔·盖茨、笛卡尔"},
+  ENTJ:{name:"指挥官", group:"分析员 (NT)", emoji:"👑", tags:["领导力","果断","高效","战略型"],
+    summary:"天生的领导者,富有魅力、自信,能把一群人组织起来朝共同目标前进。",
+    strengths:["天生的领导力","高效、执行力强","战略思维清晰","自信、果断"],
+    weaknesses:["有时过于强势、不留情面","对效率低的人缺乏耐心","工作狂倾向","情感敏感度较低"],
+    careers:"适合:企业管理、创业、投行、律师、政治、高管",
+    relationship:"关系中也是主导者,需要一个独立、能与你并肩作战的伴侣。注意倾听伴侣的感受。",
+    celebrities:"代表人物:乔布斯、拿破仑、玛格丽特·撒切尔"},
+  ENTP:{name:"辩论家", group:"分析员 (NT)", emoji:"💡", tags:["创新","机智","好奇","辩论"],
+    summary:"聪明、好奇的思想者,无法抗拒思维上的挑战。喜欢打破常规、质疑权威。",
+    strengths:["创新思维活跃","口才极佳、善于说服","适应力强","充满好奇心和想象力"],
+    weaknesses:["容易厌倦、虎头蛇尾","好辩,有时让身边的人不舒服","不擅长落地执行","对细节缺乏耐心"],
+    careers:"适合:创业、律师、市场营销、媒体、发明家、咨询师",
+    relationship:"恋爱中喜欢思想上的火花,需要一个能与你唇枪舌剑、又彼此欣赏的伴侣。",
+    celebrities:"代表人物:爱迪生、达·芬奇、马克·吐温"},
+
+  INFJ:{name:"提倡者", group:"外交家 (NF)", emoji:"🌙", tags:["理想主义","深刻","有同理心","有远见"],
+    summary:"安静而神秘,同时又鼓舞人心、不知疲倦的理想主义者。罕见而有洞察力。",
+    strengths:["洞察力强,能看透本质","深刻的同理心","有理想、有使命感","坚定、有原则"],
+    weaknesses:["容易过度敏感","完美主义,容易精疲力竭","不轻易敞开心扉","对冲突极度反感"],
+    careers:"适合:心理咨询、写作、教育、公益、艺术、人文研究",
+    relationship:"深情而专一,渴望灵魂伴侣。慢热但一旦投入便全心全意。需要被理解,而非被改变。",
+    celebrities:"代表人物:特蕾莎修女、马丁·路德·金、柏拉图"},
+  INFP:{name:"调停者", group:"外交家 (NF)", emoji:"🕊", tags:["理想主义","浪漫","真诚","富有想象"],
+    summary:"诗意、善良的利他主义者,总是热切地为正义事业而努力。内心世界丰富而美丽。",
+    strengths:["富有想象力和创造力","真诚、有同理心","理想主义、有原则","对人对事充满热情"],
+    weaknesses:["容易陷入自我怀疑","对批评过度敏感","现实中容易失落","有时过于理想化"],
+    careers:"适合:写作、艺术、心理咨询、公益、人文社科、音乐",
+    relationship:"渴望深刻、真实的情感联结。恋爱中的浪漫主义者,愿意为爱人付出,但也需要被珍视。",
+    celebrities:"代表人物:莎士比亚、J.R.R.托尔金、海伦·凯勒"},
+  ENFJ:{name:"主人公", group:"外交家 (NF)", emoji:"🌟", tags:["魅力型","热心","有感染力","利他"],
+    summary:"富有魅力、鼓舞人心的领导者,能让听众为之倾倒。天生的导师和组织者。",
+    strengths:["天生的感染力和领导力","极强的人际敏感度","热心助人、利他","善于沟通和组织"],
+    weaknesses:["过于在意他人评价","有时过于管控他人","容易忽视自己的需求","理想化人际关系"],
+    careers:"适合:教育、培训、HR、公关、政治、心理咨询、销售管理",
+    relationship:"温暖的伴侣和导师,会主动营造关系的氛围。注意给伴侣独立空间。",
+    celebrities:"代表人物:奥巴马、奥普拉、曼德拉"},
+  ENFP:{name:"竞选者", group:"外交家 (NF)", emoji:"🌈", tags:["热情","创意","自由","好奇"],
+    summary:"热情、有创造力、爱社交的自由灵魂,总能找到理由微笑。世界对他们来说是充满可能性的游乐场。",
+    strengths:["热情洋溢、有感染力","想象力丰富、有创意","好奇心强、人际敏感","适应力强"],
+    weaknesses:["注意力容易分散","讨厌琐碎和重复","容易想得太多","有时缺乏条理"],
+    careers:"适合:创意行业、市场营销、媒体、心理咨询、艺术、创业",
+    relationship:"恋爱中热情似火,需要自由和新鲜感。找一个能跟你一起探索世界的伴侣。",
+    celebrities:"代表人物:罗宾·威廉姆斯、沃尔特·迪士尼、马克·吐温"},
+
+  ISTJ:{name:"物流师", group:"守护者 (SJ)", emoji:"📋", tags:["务实","可靠","严谨","守秩序"],
+    summary:"实际、注重事实的人,可靠性不容怀疑。默默把事情做好的中流砥柱。",
+    strengths:["可靠、责任心强","事实导向、严谨","有条理、守时守信","踏实、稳定"],
+    weaknesses:["有时过于刻板、固执","对抽象理论缺乏耐心","不擅长表达情感","抗拒变化"],
+    careers:"适合:会计、审计、工程、法律、军事、行政管理、IT运维",
+    relationship:"忠诚踏实的伴侣,表达爱意靠行动而非甜言蜜语。重视承诺和稳定。",
+    celebrities:"代表人物:乔治·华盛顿、沃伦·巴菲特、安吉拉·默克尔"},
+  ISFJ:{name:"守护者", group:"守护者 (SJ)", emoji:"🛡", tags:["温暖","尽职","细心","忠诚"],
+    summary:"非常专注、温暖的守护者,时刻准备保护爱的人。世界背后默默付出的英雄。",
+    strengths:["细心周到、有同理心","忠诚、可靠","记忆力好、注重细节","乐于奉献"],
+    weaknesses:["不善表达自己的需求","容易过度付出而疲惫","抗拒变化","对冲突敏感"],
+    careers:"适合:护理、教育、医疗、社工、行政、客服、室内设计",
+    relationship:"体贴入微的伴侣,记得爱人所有的偏好和重要日期。要学着接受关怀而非只是给予。",
+    celebrities:"代表人物:特蕾莎修女(也有说INFJ)、凯特·米德尔顿"},
+  ESTJ:{name:"总经理", group:"守护者 (SJ)", emoji:"⚙", tags:["组织力","果断","务实","管理型"],
+    summary:"出色的管理者,在管理事物或人员方面无与伦比。秩序和效率的化身。",
+    strengths:["组织管理能力强","果断、执行力强","务实、负责","公正、有原则"],
+    weaknesses:["有时过于强势、不灵活","对情感不敏感","固执、抗拒变化","对低效零容忍"],
+    careers:"适合:企业管理、公务员、金融、法官、项目经理、军官",
+    relationship:"踏实可靠的伴侣,把家庭经营得井井有条。学着放下掌控,多倾听伴侣的心声。",
+    celebrities:"代表人物:米歇尔·奥巴马、亨利·福特、詹姆斯·门罗"},
+  ESFJ:{name:"执政官", group:"守护者 (SJ)", emoji:"💝", tags:["热心","合群","细心","传统"],
+    summary:"极有同情心、受欢迎的人,总是热心帮助别人。社交圈里温暖的中心。",
+    strengths:["热心、有同理心","组织能力强、受欢迎","忠诚、负责","注重细节和传统"],
+    weaknesses:["过于在意他人看法","有时爱管闲事","对变化敏感","容易忽略自我"],
+    careers:"适合:教育、HR、护理、活动策划、销售、餐饮管理、社工",
+    relationship:"温暖体贴的伴侣,经营家庭和关系如鱼得水。学会给自己留点空间。",
+    celebrities:"代表人物:泰勒·斯威夫特、比尔·克林顿、詹妮弗·加纳"},
+
+  ISTP:{name:"鉴赏家", group:"探险家 (SP)", emoji:"🔧", tags:["冷静","实用","动手能力","独立"],
+    summary:"大胆而实际的实验家,擅长使用各种工具。危机中最冷静的那个人。",
+    strengths:["动手能力极强","冷静、临场反应快","实用主义、灵活","独立、低调"],
+    weaknesses:["不擅表达情感","容易厌倦常规","有时显得冷漠","对承诺有时抗拒"],
+    careers:"适合:工程师、机械师、飞行员、消防员、程序员、外科医生",
+    relationship:"独立而自由的伴侣,用行动而非言语表达爱。需要私人空间和刺激感。",
+    celebrities:"代表人物:史蒂夫·乔布斯(也有说ENTP)、克林特·伊斯特伍德、迈克尔·乔丹"},
+  ISFP:{name:"探险家", group:"探险家 (SP)", emoji:"🎨", tags:["艺术型","温和","敏感","自由"],
+    summary:"灵活、有魅力的艺术家,随时准备探索和尝试新事物。生活本身就是他们的画布。",
+    strengths:["艺术天赋和审美","温和、有同理心","灵活、活在当下","忠诚于自己的价值观"],
+    weaknesses:["容易怀疑自己","回避冲突和压力","缺乏长远规划","对批评敏感"],
+    careers:"适合:艺术家、设计师、音乐家、厨师、摄影师、兽医、按摩师",
+    relationship:"温柔而深情的伴侣,用细腻的行动表达爱。渴望自由和被理解。",
+    celebrities:"代表人物:迈克尔·杰克逊、鲍勃·迪伦、弗里达·卡罗"},
+  ESTP:{name:"企业家", group:"探险家 (SP)", emoji:"⚡", tags:["行动派","大胆","机智","爱冒险"],
+    summary:"聪明、精力充沛的感知者,真心享受生活在边缘的感觉。永远在行动的人。",
+    strengths:["行动力强、果断","临场应变能力佳","善于观察、社交魅力","敢于冒险"],
+    weaknesses:["容易冲动、缺乏规划","对理论和长篇大论不耐烦","容易厌倦","有时忽视他人感受"],
+    careers:"适合:销售、创业、运动、紧急救援、警察、股票交易、市场营销",
+    relationship:"热情直接的伴侣,恋爱像冒险。需要新鲜感和刺激,避免因无聊而出轨。",
+    celebrities:"代表人物:麦当娜、唐纳德·特朗普、欧内斯特·海明威"},
+  ESFP:{name:"表演者", group:"探险家 (SP)", emoji:"🎭", tags:["热情","活力","享受当下","社交型"],
+    summary:"自发、精力充沛、热情的表演者,生活在他们周围永远不会无聊。聚会中的灵魂人物。",
+    strengths:["热情洋溢、有感染力","审美和品味出色","观察力强、人际敏感","享受生活、活在当下"],
+    weaknesses:["容易厌倦、缺乏长远规划","回避冲突和压力","对理论缺乏耐心","有时过于追求享乐"],
+    careers:"适合:表演、活动策划、销售、导游、时尚、儿童教育、餐饮",
+    relationship:"热情似火、令人愉悦的伴侣,生活因此色彩斑斓。学着面对关系中的现实问题。",
+    celebrities:"代表人物:玛丽莲·梦露、埃尔顿·约翰、阿黛尔"},
+};
+
+const DIMENSION_INFO = {
+  E:["Extraversion 外向","精力来源:外部世界的人与活动"],
+  I:["Introversion 内向","精力来源:内部世界的思想与情感"],
+  S:["Sensing 感觉","信息获取:具体事实、细节、经验"],
+  N:["Intuition 直觉","信息获取:可能性、关联、未来"],
+  T:["Thinking 思考","决策方式:逻辑、客观、公平"],
+  F:["Feeling 情感","决策方式:价值观、和谐、感受"],
+  J:["Judging 判断","生活方式:计划、有序、确定"],
+  P:["Perceiving 知觉","生活方式:灵活、开放、随性"],
+};
+
+// ============================================================
+// 应用状态
+// ============================================================
+const app = document.getElementById("app");
+const state = { view:"start", current:0, answers:{} };
+
+function render(){
+  if(state.view === "start") renderStart();
+  else if(state.view === "quiz") renderQuiz();
+  else if(state.view === "result") renderResult();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+// ---------- 启动页 ----------
+function renderStart(){
+  app.innerHTML = `
+    <div class="start-hero">
+      <div class="title">🧠 MBTI 人格测试</div>
+      <div class="subtitle">详细版 · 40 题</div>
+    </div>
+    <div class="card">
+      <div class="intro">本测试基于 MBTI 四维度模型,帮你了解自己的人格偏好。
+<b>·  E / I  外向 vs 内向   (精力来源)</b>
+<b>·  S / N  感觉 vs 直觉   (信息获取)</b>
+<b>·  T / F  思考 vs 情感   (决策方式)</b>
+<b>·  J / P  判断 vs 知觉   (生活方式)</b>
+
+请凭第一直觉作答,没有对错之分。耗时约 8-12 分钟。</div>
+    </div>
+    <div class="tip-line">提示:不要过度思考,选最像你的那个选项。</div>
+    <button class="btn btn-primary btn-block" id="startBtn">开 始 测 试  →</button>
+  `;
+  document.getElementById("startBtn").onclick = () => {
+    state.view = "quiz"; state.current = 0; state.answers = {};
+    render();
+  };
+}
+
+// ---------- 测试页 ----------
+function renderQuiz(){
+  const total = QUESTIONS.length;
+  const i = state.current;
+  const q = QUESTIONS[i];
+  const answered = Object.keys(state.answers).length;
+  const selected = state.answers[i] || "";
+  const pct = (answered / total) * 100;
+
+  app.innerHTML = `
+    <div class="quiz-top">
+      <h2>MBTI 测试</h2>
+      <span class="small muted">已答 ${answered} / ${total}</span>
+    </div>
+    <div class="progress-outer"><div class="progress-inner" style="width:${pct}%"></div></div>
+
+    <div class="card">
+      <div class="q-index">第 ${i+1} / ${total} 题</div>
+      <div class="q-text">${escapeHtml(q.q)}</div>
+      <button class="opt ${selected==="A"?"selected":""}" data-choice="A">
+        <span class="tag">A.</span>${escapeHtml(q.a[0])}
+      </button>
+      <button class="opt ${selected==="B"?"selected":""}" data-choice="B">
+        <span class="tag">B.</span>${escapeHtml(q.b[0])}
+      </button>
+    </div>
+
+    <div class="quiz-bottom">
+      <button class="btn btn-ghost" id="prevBtn" ${i===0?"disabled":""}>← 上一题</button>
+      <button class="btn btn-primary" id="nextBtn">${i===total-1?"查看结果 ✦":"下一题 →"}</button>
+    </div>
+  `;
+
+  document.querySelectorAll(".opt").forEach(btn => {
+    btn.onclick = () => {
+      state.answers[i] = btn.dataset.choice;
+      render();
+    };
+  });
+  document.getElementById("prevBtn").onclick = () => {
+    if(i > 0){ state.current--; render(); }
+  };
+  document.getElementById("nextBtn").onclick = () => {
+    if(!state.answers[i]){
+      alert("请先选择一个选项"); return;
+    }
+    if(i < total - 1){ state.current++; render(); }
+    else { state.view = "result"; render(); }
+  };
+}
+
+// ---------- 结果页 ----------
+function renderResult(){
+  const scores = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  Object.entries(state.answers).forEach(([idx, ans]) => {
+    const q = QUESTIONS[idx];
+    scores[ ans === "A" ? q.a[1] : q.b[1] ] += 1;
+  });
+  let mbti = "";
+  mbti += scores.E >= scores.I ? "E" : "I";
+  mbti += scores.S >= scores.N ? "S" : "N";
+  mbti += scores.T >= scores.F ? "T" : "F";
+  mbti += scores.J >= scores.P ? "J" : "P";
+  const p = TYPE_PROFILES[mbti];
+
+  let barsHtml = "";
+  [["E","I"],["S","N"],["T","F"],["J","P"]].forEach(([a,b]) => {
+    const total = scores[a] + scores[b];
+    const pctA = total ? Math.round(scores[a]/total*100) : 50;
+    const pctB = 100 - pctA;
+    const [aLabel] = DIMENSION_INFO[a];
+    const [,aDesc] = DIMENSION_INFO[a];
+    const [,bDesc] = DIMENSION_INFO[b];
+    barsHtml += `
+      <div class="bar-row">
+        <div class="label">${aLabel}</div>
+        <div class="track"><div class="fill" style="width:${pctA}%"></div></div>
+        <div class="pct">${pctA}% / ${pctB}%</div>
+      </div>
+      <div class="bar-descs"><span>${aDesc}</span><span>${bDesc}</span></div>
+    `;
+  });
+
+  app.innerHTML = `
+    <div class="result-header">
+      <div class="mbti-line">${p.emoji}  ${mbti}  ·  ${escapeHtml(p.name)}</div>
+      <div class="meta">${escapeHtml(p.group)}　|　${p.tags.map(escapeHtml).join(", ")}</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📊 四维度偏好强度</div>
+      ${barsHtml}
+    </div>
+
+    <div class="card">
+      <div class="section-title">✦ 人格概述</div>
+      <div>${escapeHtml(p.summary)}</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">💪 核心优势</div>
+      <ul class="bullets">${p.strengths.map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ul>
+    </div>
+
+    <div class="card">
+      <div class="section-title">⚠ 潜在盲点</div>
+      <ul class="bullets">${p.weaknesses.map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ul>
+    </div>
+
+    <div class="card">
+      <div class="section-title">💼 职业建议</div>
+      <div>${escapeHtml(p.careers)}</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">❤ 人际与亲密关系</div>
+      <div>${escapeHtml(p.relationship)}</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🌟 同类名人</div>
+      <div class="muted">${escapeHtml(p.celebrities)}</div>
+    </div>
+
+    <div class="tip-card">💡  MBTI 是了解自我的一种工具,不是标签或枷锁。
+人格类型描述的是「偏好」而非「能力」。每个维度上的强度越接近 50%,说明你越平衡。
+把它当成自我觉察的起点,而不是定义自己的终点。</div>
+
+    <div class="result-actions">
+      <button class="btn btn-ghost" id="restartBtn">重新测试</button>
+      <button class="btn btn-primary" id="copyBtn">复制结果</button>
+    </div>
+  `;
+
+  document.getElementById("restartBtn").onclick = () => {
+    state.view = "start"; state.current = 0; state.answers = {};
+    render();
+  };
+  document.getElementById("copyBtn").onclick = async () => {
+    const text = `${mbti} - ${p.name}`;
+    try{
+      if(navigator.share){
+        await navigator.share({title:"我的 MBTI 测试结果", text, url:location.href});
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      alert("已复制到剪贴板:\n" + text);
+    }catch(e){
+      // 兜底:用临时 textarea
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); alert("已复制到剪贴板:\n" + text); }
+      catch(_){ alert("复制失败,请手动选择文字:" + text); }
+      document.body.removeChild(ta);
+    }
+  };
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+render();
+</script>
+</body>
+</html>
